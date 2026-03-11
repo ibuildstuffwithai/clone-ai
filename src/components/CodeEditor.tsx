@@ -1,0 +1,64 @@
+'use client'
+
+import dynamic from 'next/dynamic'
+import { useStore } from '@/store/useStore'
+
+const MonacoEditor = dynamic(() => import('@monaco-editor/react'), { ssr: false })
+
+function getLanguage(path: string): string {
+  if (path.endsWith('.html')) return 'html'
+  if (path.endsWith('.css')) return 'css'
+  if (path.endsWith('.js')) return 'javascript'
+  if (path.endsWith('.ts') || path.endsWith('.tsx')) return 'typescript'
+  if (path.endsWith('.json')) return 'json'
+  if (path.endsWith('.md')) return 'markdown'
+  if (path.endsWith('.py')) return 'python'
+  return 'plaintext'
+}
+
+export default function CodeEditor() {
+  const { activeFile, getFileContent, updateFileContent } = useStore()
+
+  if (!activeFile) {
+    return (
+      <div className="flex-1 flex items-center justify-center bg-[#0e0e10] text-zinc-600">
+        <div className="text-center">
+          <p className="text-lg">No file selected</p>
+          <p className="text-sm mt-1">Select a file from the sidebar or chat with AI to generate code</p>
+        </div>
+      </div>
+    )
+  }
+
+  const content = getFileContent(activeFile) || ''
+
+  return (
+    <div className="flex-1 flex flex-col bg-[#0e0e10]">
+      <div className="flex items-center px-4 py-1.5 border-b border-zinc-800 bg-[#111113]">
+        <span className="text-xs text-zinc-400 font-mono">{activeFile}</span>
+      </div>
+      <div className="flex-1">
+        <MonacoEditor
+          height="100%"
+          language={getLanguage(activeFile)}
+          value={content}
+          theme="vs-dark"
+          onChange={(val) => { if (val !== undefined) updateFileContent(activeFile, val) }}
+          options={{
+            minimap: { enabled: false },
+            fontSize: 13,
+            fontFamily: "'JetBrains Mono', 'Fira Code', monospace",
+            lineNumbers: 'on',
+            scrollBeyondLastLine: false,
+            padding: { top: 12 },
+            renderLineHighlight: 'gutter',
+            bracketPairColorization: { enabled: true },
+            smoothScrolling: true,
+            cursorBlinking: 'smooth',
+            cursorSmoothCaretAnimation: 'on',
+          }}
+        />
+      </div>
+    </div>
+  )
+}
