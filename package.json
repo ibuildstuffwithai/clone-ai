@@ -1,5 +1,5 @@
 {
-  "name": "holly-code",
+  "name": "clone-ai",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -11,6 +11,7 @@
   "dependencies": {
     "@anthropic-ai/sdk": "^0.78.0",
     "@monaco-editor/react": "^4.7.0",
+    "@supabase/supabase-js": "^2.99.1",
     "lucide-react": "^0.577.0",
     "next": "14.2.35",
     "react": "^18",
